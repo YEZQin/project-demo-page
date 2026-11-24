@@ -1,37 +1,49 @@
-# 遥操入口页面
+# 异构智能体遥操作平台
 
-Claude 风格的遥操入口，展示 G1、B2 + Z1 两个机器人系列。启动服务仅使用 Python 3 标准库，无需安装依赖。
+从 [project-demo-page](https://github.com/xander-2077/project-demo-page) fork 而来。首页汇总现有遥操项目、采集回放和仿真智能体实验，主入口是 **Kinova Gen3 + LinkerHand L10 联合遥操**。
 
-在仓库根目录启动：
+## 启动
+
+在已配置的机器上，把仓库克隆到现有遥操工作区（含 `research_ui` 和 `teleop_capture`）内，在仓库根目录运行：
 
 ```bash
-python3 server.py
+python server.py
 ```
 
-在运行机器人脚本的本机桌面终端启动服务，浏览器访问 **http://127.0.0.1:8080**。端口可通过 `python3 server.py --port 8081` 修改。直接打开 `index.html` 或使用普通静态服务器只能展示页面，不能启动脚本。
+需要 Python 3.10 或更新版本。打开 [本地工作台](http://127.0.0.1:8080/)。端口可用 `--port` 调整。仓库放在其他位置时，用 `--workspace <遥操工作区>` 指定工作区，用 `--research-workspace <研究工作区>` 指定已有仿真产物的位置。默认仿真产物来自遥操工作区同级的 `261023_SharpaDex_hand`。直接打开 `index.html` 可浏览项目与仓库链接，本机入口通过 Python 服务工作。
 
-- 两张机器人入口卡片，包含风格化 SVG 插画。
-- 点击 B2 + Z1 的「进入遥操」打开本机终端，执行下方命令；启动请求成功后保存最近选择。
-- G1 仍支持查看并选择机器人，最近选择保存到当前浏览器。
-- 支持移动端布局、键盘操作及系统减少动画设置。
-- 插画不是设备技术模型。B2 + Z1 使用 live 模式，脚本会连接真机，实际启动状态和错误请查看打开的终端。
+## 页面入口
 
-按钮执行的固定命令：
+| 项目 | 行为 |
+| --- | --- |
+| Kinova Gen3 + L10 联合遥操 | PICO 追踪器控制 Gen3，SenseGlove Nova2 控制 L10。可在页面打开现有 DEX 科研观测台、原操作手册及 LeRobot v3 示教回放。 |
+| Nova2 → L10 | 链接现有私有仓库的跨项目调用文档。操作和触觉反馈由原工程负责。 |
+| PICO → Gen3 / Nova2 → Gen3 | 打开公开的 PICO 仿真仓库，或阅读现有 Nova2 方案的本机离线验收。 |
+| 相机 / 手套 → L20 | 打开现有 MuJoCo 仿真遥操仓库。 |
+| G1 SuperMimic / Wuji Hand2 | 打开本机已有的动作跟踪和方块重定向视频。对应的是已训练或续训的仿真闭环策略。 |
+| L10 接触转移与重抓 | 打开已有的 MuJoCo 实验记录，涵盖规则闭环控制、接触反馈和动作候选排序。 |
+| SharpaDex 接触预测 | 打开已有的离线预测对照报告。模型输出后续接触预测。 |
+
+联合遥操的动作指令来自操作者，观测、采集和回放复用原系统。已确认的自主闭环策略运行在仿真中，其中 L10 试验是单手任务。现有联合臂手记录是人工示教。
+
+观测台从工作区加载现有只读服务，默认进入历史回放。LeRobot 回放打开工作区的 `exports/saved-data.html`，跟随已有本机副本。文档、实验记录和视频都从本机路径打开，仓库只包含入口代码。
+
+## 原模板入口
+
+G1 保留选择功能，并可跳转到独立的 SuperMimic 仿真项目卡片。B2 + Z1 保留原模板的真机启动方式。在具备项目、桌面终端和现场条件的 Linux 操作机上，按下 B2 + Z1 的「进入遥操」会用固定命令请求启动原系统：
 
 ```bash
 cd ~/Code/Deploy/Z1/z1_control_dds
-bash scripts/start_teleop_tmux.sh --skip-service --mode live --b2-interface enp110s0
+bash scripts/start_teleop_tmux.sh --skip-service --mode live --b2-interface enp110s0 --record
 ```
 
-需要桌面会话及终端（优先使用 gnome-terminal，也支持 konsole、xfce4-terminal、xterm）。脚本自身负责检查 tmux、机器人环境和网卡；重复启动已有会话会在终端报错。终端退出 tmux 或脚本失败后会保留输出，按回车关闭。停止遥操请先在 receiver 窗格按 Ctrl+C；关闭网页或停止页面服务不会停止遥操。
+请从打开的终端核对启动结果。结束遥操时在 receiver 窗格按 Ctrl+C，关闭网页不会结束该程序。
 
-`index.html` 为页面结构，`styles.css` 为样式，`app.js` 为交互逻辑，`server.py` 为本地启动服务。服务仅绑定 `127.0.0.1`，只允许同源页面请求固定命令，不接收网页传入的 shell 命令。
-
-验证（不会启动真机，终端进程调用由测试替代）：
+## 验证
 
 ```bash
-python3 -m unittest -v
+python -m unittest -v
 node --check app.js
 ```
 
-修改样式或脚本并发布时，同步更新 `index.html` 中两个资源 URL 的 `v` 版本号，避免浏览器沿用旧缓存。如果已经打开的页面仍显示旧内容，可按 `⌘⇧R`（macOS）或 `Ctrl+Shift+R` 强制刷新。
+HTTP 测试使用临时文件和模拟启动函数。工作台仅监听回环地址，启动接口校验同源请求并只接收固定入口。

@@ -34,7 +34,7 @@ class LaunchTests(unittest.TestCase):
 
 class HttpTests(unittest.TestCase):
     def setUp(self):
-        self.httpd = server.HTTPServer(("127.0.0.1", 0), server.Handler)
+        self.httpd = server.PortalServer(("127.0.0.1", 0), server.Handler)
         self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
         self.thread.start()
         self.origin = f"http://127.0.0.1:{self.httpd.server_port}"
@@ -77,6 +77,48 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(self.request("GET", "/")[0], 200)
         self.assertEqual(self.request("GET", "/app.js?v=test")[0], 200)
         self.assertEqual(self.request("GET", "/.git/config")[0], 404)
+
+    def test_observatory_returns_loopback_replay_url(self):
+        with patch.object(self.httpd.workspace, "observatory_url", return_value="http://127.0.0.1:18090/?mode=replay") as open_view:
+            status, body = self.request("POST", "/api/launch/observatory")
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body)["url"], "http://127.0.0.1:18090/?mode=replay")
+        open_view.assert_called_once_with()
+
+    def test_only_allowlisted_local_actions_can_open_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "exports").mkdir()
+            page = root / "exports/saved-data.html"
+            page.write_text("local replay")
+            self.httpd.workspace.teleop_root = root
+            with patch("server.webbrowser.open", return_value=True) as open_file:
+                self.assertEqual(self.request("POST", "/api/launch/replay", "https://example.com")[0], 403)
+                self.assertEqual(self.request("GET", "/api/launch/replay")[0], 404)
+                self.assertEqual(self.request("POST", "/api/launch/exports/saved-data.html")[0], 404)
+                self.assertEqual(self.request("GET", "/exports/saved-data.html")[0], 404)
+                self.assertEqual(self.request("POST", "/api/launch/replay")[0], 200)
+                open_file.assert_called_once_with(page.as_uri())
+
+    def test_missing_asset_is_reported_without_opening_browser(self):
+        with tempfile.TemporaryDirectory() as directory, patch("server.webbrowser.open") as open_file:
+            self.httpd.workspace.research_root = Path(directory)
+            status, body = self.request("POST", "/api/launch/wuji")
+        self.assertEqual(status, 500)
+        self.assertIn("本机未找到", json.loads(body)["message"])
+        open_file.assert_not_called()
+
+    def test_report_url_loads_only_the_named_local_document(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            page = root / server.TELEOP_REPORTS["combined-guide"]
+            page.parent.mkdir()
+            page.write_bytes(b"# Joint teleoperation")
+            self.httpd.workspace.teleop_root = root
+            status, body = self.request("POST", "/api/launch/combined-guide")
+            self.assertEqual(status, 200)
+            self.assertEqual(self.request("GET", json.loads(body)["url"]), (200, b"# Joint teleoperation"))
+            self.assertEqual(self.request("GET", "/local-report/config")[0], 404)
 
 
 if __name__ == "__main__":

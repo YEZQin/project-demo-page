@@ -127,6 +127,8 @@ function robotIllustration(id, instance) {
 
 const grid = document.querySelector("#robot-grid");
 const robotDialog = document.querySelector("#robot-dialog");
+const isLocalPortal = location.protocol === "http:" && ["127.0.0.1", "localhost"].includes(location.hostname);
+document.querySelector("#public-view-note").hidden = isLocalPortal;
 let activeRobot = null;
 let launchingB2 = false;
 let toastTimeout;
@@ -161,7 +163,6 @@ function renderRobots() {
       </div>
     </article>`;
   }).join("");
-  document.querySelector("#result-count").textContent = String(robots.length).padStart(2, "0");
 }
 
 function openRobot(id) {
@@ -179,24 +180,13 @@ function openRobot(id) {
 
 async function launchB2Z1() {
   if (launchingB2) return;
-  if (location.protocol !== "http:" || !["127.0.0.1", "localhost"].includes(location.hostname)) {
-    showToast("请运行 python3 server.py，并从本地服务地址打开页面。");
-    return;
-  }
+  if (!canLaunchLocally()) return;
   launchingB2 = true;
   const button = document.querySelector('.entry-button[data-robot="b2"]');
   button.disabled = true;
   button.textContent = "正在启动…";
   try {
-    const response = await fetch("/api/launch/b2z1", {
-      method: "POST",
-      headers: { "X-Teleop-Launch": "1" },
-    });
-    if (!response.headers.get("content-type")?.includes("application/json")) {
-      throw new Error("启动接口不可用，请改用 python3 server.py 启动页面。");
-    }
-    const result = await response.json();
-    if (!response.ok || !result.ok) throw new Error(result.message || "启动失败，请检查本地服务。");
+    const result = await requestLocalAction("b2z1");
     const robot = robots.find((entry) => entry.id === "b2");
     history = [{ id: robot.id, model: robot.model }, ...history.filter((entry) => entry.id !== robot.id)].slice(0, 4);
     try { localStorage.setItem("xr-robot-history", JSON.stringify(history)); } catch { /* Storage is optional. */ }
@@ -204,11 +194,55 @@ async function launchB2Z1() {
     document.querySelector('.entry-button[data-robot="b2"]')?.focus({ preventScroll: true });
     showToast(result.message);
   } catch (error) {
-    showToast(error instanceof TypeError ? "无法连接本地启动服务，请检查 python3 server.py 是否运行。" : error.message);
+    showLaunchError(error);
   } finally {
     launchingB2 = false;
     button.disabled = false;
     button.innerHTML = `进入遥操${icon("arrow")}`;
+  }
+}
+
+function canLaunchLocally() {
+  if (isLocalPortal) return true;
+  showToast("请运行 python server.py，并从本地服务地址打开页面。");
+  return false;
+}
+
+async function requestLocalAction(action) {
+  const response = await fetch(`/api/launch/${action}`, {
+    method: "POST",
+    headers: { "X-Teleop-Launch": "1" },
+  });
+  if (!response.headers.get("content-type")?.includes("application/json")) {
+    throw new Error("启动接口不可用，请改用 python server.py 启动页面。");
+  }
+  const result = await response.json();
+  if (!response.ok || !result.ok) throw new Error(result.message || "启动失败，请检查本地服务。");
+  return result;
+}
+
+function showLaunchError(error) {
+  showToast(error instanceof TypeError ? "无法连接本地入口，请检查 python server.py 是否运行。" : error.message);
+}
+
+async function openLocalProject(button) {
+  if (!canLaunchLocally()) return;
+  const label = button.innerHTML;
+  button.disabled = true;
+  button.textContent = "正在打开…";
+  try {
+    const result = await requestLocalAction(button.dataset.local);
+    if (result.url) {
+      location.assign(result.url);
+    } else {
+      showToast(result.message);
+    }
+  } catch (error) {
+    showLaunchError(error);
+  } finally {
+    button.disabled = false;
+    button.innerHTML = label;
+    button.focus({ preventScroll: true });
   }
 }
 
@@ -223,6 +257,8 @@ function showToast(message) {
 document.addEventListener("click", (event) => {
   const entry = event.target.closest("[data-robot]");
   if (entry) openRobot(entry.dataset.robot);
+  const project = event.target.closest("button[data-local]");
+  if (project) openLocalProject(project);
   const close = event.target.closest("[data-close]");
   if (close) close.closest("dialog").close();
 });
