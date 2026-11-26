@@ -4,25 +4,64 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f8f7f3">
-    <meta name="description" content="Kinova Gen3 与 LinkerHand L10 联合遥操入口">
-    <title>联合遥操工作台</title>
-    <link rel="stylesheet" href="./styles.css?v=20261126-1">
+    <meta name="description" content="XR Teleoperate — G1、B2 + Z1 与 Kinova Gen3 + L10 联合遥操">
+    <title>XR Teleoperate · 遥操作工作台</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23c57053'/%3E%3Cpath d='M11 12l18 16M29 12L11 28M20 8v24M8 20h24' stroke='%23fff8ed' stroke-width='3'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./styles.css?v=20261126-2">
+    <script src="./app.js?v=20261126-2" defer></script>
   </head>
   <body>
-    <main class="page home">
-      <h1>遥操作工作台</h1>
-      <a class="robot-card" href="./control.html">
-        <div class="card-copy">
-          <span class="type">联合遥操</span>
-          <h2>Kinova Gen3 + LinkerHand L10</h2>
-          <p>PICO 追踪器控制机械臂，SenseGlove Nova2 控制灵巧手。</p>
-          <span class="card-action">进入控制台 <span aria-hidden="true">→</span></span>
-        </div>
-        <svg class="arm-art" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 21h15M6 21v-4h9v4m-7-4 4-7m3-3 4-3 2 2m-2-2 1-2m-3 9-3 6"/>
-          <circle cx="14" cy="8" r="3"/>
-        </svg>
-      </a>
-    </main>
+    <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm0 9 9-4M3 8l9 4v9"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    </svg>
+
+    <div class="page">
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <h1 id="page-title">异构智能体遥操作平台</h1>
+          <div class="hero-decoration" aria-hidden="true"><div></div><div></div></div>
+        </section>
+
+        <section class="robots-section" aria-labelledby="robots-title">
+          <div class="section-header">
+            <div class="section-heading"><h2 id="robots-title">选择机器人</h2><span>03</span></div>
+          </div>
+          <div class="robot-grid" id="robot-grid">
+            <a class="robot-card joint-card" href="./control.html" aria-label="进入 Kinova Gen3 + LinkerHand L10 控制台">
+              <div class="card-main">
+                <div class="card-text">
+                  <h3>Kinova Gen3 + L10</h3>
+                  <p class="card-subtitle">PICO 追踪器与 Nova2 手套</p>
+                </div>
+                <div class="robot-art joint-art" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M3 21h15M6 21v-4h9v4m-7-4 4-7m3-3 4-3 2 2m-2-2 1-2m-3 9-3 6"/>
+                    <circle cx="14" cy="8" r="3"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="card-footer">
+                <span class="model-count"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg>臂手联合遥操</span>
+                <span class="entry-button">进入控制台<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              </div>
+            </a>
+          </div>
+        </section>
+
+      </main>
+      <footer class="site-footer">All rights reserved by Codex</footer>
+    </div>
+
+    <dialog id="robot-dialog" aria-labelledby="dialog-title">
+      <button class="icon-button dialog-close" data-close aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button>
+      <div class="dialog-robot" id="dialog-robot" aria-hidden="true"></div>
+      <h2 id="dialog-title"></h2>
+      <p class="dialog-description" id="dialog-description"></p>
+      <button class="primary-button confirm-selection" id="confirm-selection">选择此机器人<svg class="icon"><use href="#i-arrow"/></svg></button>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>
 </html>
