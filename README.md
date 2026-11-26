@@ -1,49 +1,32 @@
-# 异构智能体遥操作平台
+# Kinova Gen3 + LinkerHand L10 联合遥操工作台
 
-从 [project-demo-page](https://github.com/xander-2077/project-demo-page) fork 而来。首页汇总现有遥操项目、采集回放和仿真智能体实验，主入口是 **Kinova Gen3 + LinkerHand L10 联合遥操**。
+[公开工作台](https://yezqin.github.io/project-demo-page/)的首页是一张联合遥操卡片。点击进入控制台。网页在运行原程序的 Windows 主机上请求启动，L10 和只读采集器仍运行在原 Ubuntu 从机。
 
-## 启动
+## 本机启动
 
-在已配置的机器上，把仓库克隆到现有遥操工作区（含 `research_ui` 和 `teleop_capture`）内，在仓库根目录运行：
+在 Windows 上用现有遥操环境运行。需要 Python 3.10 或更新版本、Windows PowerShell、原 Windows 启动脚本和可用的原 SSH 连接器。请在仓库目录运行，将参数换成原 L10 工程在 Ubuntu 上的绝对目录。
 
-```bash
-python server.py
+```powershell
+python server.py --hand-project '/path/to/nova2_l10_teleop'
 ```
 
-需要 Python 3.10 或更新版本。打开 [本地工作台](http://127.0.0.1:8080/)。端口可用 `--port` 调整。仓库放在其他位置时，用 `--workspace <遥操工作区>` 指定工作区，用 `--research-workspace <研究工作区>` 指定已有仿真产物的位置。默认仿真产物来自遥操工作区同级的 `261023_SharpaDex_hand`。直接打开 `index.html` 可浏览项目与仓库链接，本机入口通过 Python 服务工作。
+默认从仓库的上一级加载 `scripts/start_l10_collection.ps1` 和 `scripts/tactile_ffb_remote.py`。仓库在其他位置时，加 `--workspace <Windows 遥操工作区>`。打开[本机首页](http://127.0.0.1:8080/)，点击卡片，再点击「一键启动遥操」。如修改了 `--port`，请使用实际的本机地址。
 
-## 页面入口
+### 启动窗口
 
-| 项目 | 行为 |
-| --- | --- |
-| Kinova Gen3 + L10 联合遥操 | PICO 追踪器控制 Gen3，SenseGlove Nova2 控制 L10。可在页面打开现有 DEX 科研观测台、原操作手册及 LeRobot v3 示教回放。 |
-| Nova2 → L10 | 链接现有私有仓库的跨项目调用文档。操作和触觉反馈由原工程负责。 |
-| PICO → Gen3 / Nova2 → Gen3 | 打开公开的 PICO 仿真仓库，或阅读现有 Nova2 方案的本机离线验收。 |
-| 相机 / 手套 → L20 | 打开现有 MuJoCo 仿真遥操仓库。 |
-| G1 SuperMimic / Wuji Hand2 | 打开本机已有的动作跟踪和方块重定向视频。对应的是已训练或续训的仿真闭环策略。 |
-| L10 接触转移与重抓 | 打开已有的 MuJoCo 实验记录，涵盖规则闭环控制、接触反馈和动作候选排序。 |
-| SharpaDex 接触预测 | 打开已有的离线预测对照报告。模型输出后续接触预测。 |
+1. Windows 启动窗口运行原 `-Step Prepare`，准备或复用 PICO 和只读数据桥。
+2. Ubuntu 采集窗口运行原 `record`。L10 窗口等采集器可用后运行原 `hand`，现场确认输入 `HAND`。
+3. Windows Kinova 窗口运行原 `-Step Arm`。按提示采集方向并检查输入，完成现场检查后输入 `MOVE`。
 
-联合遥操的动作指令来自操作者，观测、采集和回放复用原系统。已确认的自主闭环策略运行在仿真中，其中 L10 试验是单手任务。现有联合臂手记录是人工示教。
+网页上的状态表示终端是否已经打开。跟随状态、停机与故障看相应的原终端。在各操作终端按原流程暂停或退出，关闭相关终端后可重新启动。
 
-观测台从工作区加载现有只读服务，默认进入历史回放。LeRobot 回放打开工作区的 `exports/saved-data.html`，跟随已有本机副本。文档、实验记录和视频都从本机路径打开，仓库只包含入口代码。
-
-## 原模板入口
-
-G1 保留选择功能，并可跳转到独立的 SuperMimic 仿真项目卡片。B2 + Z1 保留原模板的真机启动方式。在具备项目、桌面终端和现场条件的 Linux 操作机上，按下 B2 + Z1 的「进入遥操」会用固定命令请求启动原系统：
-
-```bash
-cd ~/Code/Deploy/Z1/z1_control_dds
-bash scripts/start_teleop_tmux.sh --skip-service --mode live --b2-interface enp110s0 --record
-```
-
-请从打开的终端核对启动结果。结束遥操时在 receiver 窗格按 Ctrl+C，关闭网页不会结束该程序。
+HTTP 服务绑定 Windows 本机回环地址，启动请求限于同源、固定路径和空请求体。实验数据和视频保存在现有工作区。
 
 ## 验证
 
-```bash
-python -m unittest -v
+```powershell
+python -B -m unittest -v
 node --check app.js
 ```
 
-HTTP 测试使用临时文件和模拟启动函数。工作台仅监听回环地址，启动接口校验同源请求并只接收固定入口。
+服务测试用模拟进程验证入口、重复启动限制和原工作流调用顺序。实机操作沿用原项目现场流程。

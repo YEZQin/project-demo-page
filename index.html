@@ -4,144 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f8f7f3">
-    <meta name="description" content="Kinova Gen3 + LinkerHand L10 联合遥操、数据回放与仿真智能体入口">
-    <title>XR Teleoperate · 遥操作工作台</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23c57053'/%3E%3Cpath d='M11 12l18 16M29 12L11 28M20 8v24M8 20h24' stroke='%23fff8ed' stroke-width='3'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="./styles.css?v=20261124-2">
-    <script src="./app.js?v=20261124-2" defer></script>
+    <meta name="description" content="Kinova Gen3 与 LinkerHand L10 联合遥操入口">
+    <title>联合遥操工作台</title>
+    <link rel="stylesheet" href="./styles.css?v=20261126-1">
   </head>
   <body>
-    <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
-      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-      <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm0 9 9-4M3 8l9 4v9"/></symbol>
-      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
-      <symbol id="i-arm" viewBox="0 0 24 24"><path d="M3 21h15M6 21v-4h9v4m-7-4 4-7m3-3 4-3 2 2m-2-2 1-2m-3 9-3 6"/><circle cx="14" cy="8" r="3"/></symbol>
-    </svg>
-
-    <div class="page">
-      <main>
-        <section class="hero" aria-labelledby="page-title">
-          <h1 id="page-title">异构智能体遥操作平台</h1>
-          <p class="hero-description">访问联合遥操、示教数据与自主仿真实验。</p>
-          <p class="public-view-note" id="public-view-note">公开版可浏览项目和接入文档。科研观测、实验视频与数据回放需要本机工作区。<a href="https://github.com/YEZQin/project-demo-page/blob/codex/teleop-agent-portal/README.md#启动">查看本机使用说明</a></p>
-          <nav class="section-nav" aria-label="工作台导航">
-            <a href="#teleoperation">遥操作</a>
-            <a href="#observation">观测与数据</a>
-            <a href="#agents">仿真智能体</a>
-          </nav>
-          <div class="hero-decoration" aria-hidden="true"><div></div><div></div></div>
-        </section>
-
-        <section class="workspace-section" id="teleoperation" aria-labelledby="teleoperation-title">
-          <h2 id="teleoperation-title">遥操作</h2>
-          <article class="featured-workspace">
-            <div>
-              <p class="card-type">联合遥操 · 实机</p>
-              <h3>Kinova Gen3 + LinkerHand L10</h3>
-              <p class="project-description">操作者用 PICO 追踪器控制 Gen3 机械臂，用 SenseGlove Nova2 控制 L10 灵巧手。可观测目标与实测反馈，并分段记录 LeRobot v3 示教数据。</p>
-              <div class="project-actions">
-                <button type="button" class="project-button project-primary" data-local="observatory">打开科研观测台<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-                <button type="button" class="project-button" data-local="combined-guide">联合遥操操作手册</button>
-                <a class="project-link" href="#observation">查看采集与回放</a>
-              </div>
-            </div>
-            <svg class="featured-art" aria-hidden="true"><use href="#i-arm"/></svg>
-          </article>
-          <div class="workspace-grid">
-            <article class="project-card" id="l10-teleop">
-              <p class="card-type">灵巧手遥操 · 实机</p>
-              <h3>Nova2 → LinkerHand L10</h3>
-              <p class="project-description">五指与拇指侧摆映射，支持触觉振动与独立反馈模式。</p>
-              <div class="project-actions">
-                <a class="project-link" href="https://github.com/YEZQin/nova2-l10-teleop/blob/codex/position-stall-ffb-100/docs/INTEGRATION.md">查看接入文档（私有）<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-              </div>
-            </article>
-            <article class="project-card" id="gen3-teleop">
-              <p class="card-type">机械臂遥操 · MuJoCo</p>
-              <h3>PICO → Kinova Gen3</h3>
-              <p class="project-description">手柄位姿经离合与逆运动学映射到机械臂末端。另有 Nova2 惯性输入版本，已完成离线验证。</p>
-              <div class="project-actions">
-                <a class="project-link" href="https://github.com/YEZQin/kinova-gen3-pico-teleop-mujoco">PICO 仿真项目</a>
-                <button type="button" class="project-button" data-local="nova2-gen3">Nova2 离线验收</button>
-              </div>
-            </article>
-            <article class="project-card" id="l20-teleop">
-              <p class="card-type">灵巧手遥操 · MuJoCo</p>
-              <h3>相机 / 手套 → LinkerHand L20</h3>
-              <p class="project-description">相机手势与 SpringVR、Miiglove 数据手套共用 L20 仿真控制站。</p>
-              <div class="project-actions">
-                <a class="project-link" href="https://github.com/YEZQin/26.7.11_L20_controll_gloves">打开仿真项目<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <section class="workspace-section" id="observation" aria-labelledby="observation-title">
-          <h2 id="observation-title">观测与数据</h2>
-          <div class="workspace-grid workspace-grid-two">
-            <article class="project-card">
-              <h3>DEX 科研观测台</h3>
-              <p class="project-description">查看 Gen3 末端轨迹、L10 关节反馈、触觉热图与相机状态。默认打开各自独立实验的历史回放。</p>
-              <div class="project-actions"><button type="button" class="project-button" data-local="observatory">打开观测台<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
-            </article>
-            <article class="project-card">
-              <h3>LeRobot v3 示教回放</h3>
-              <p class="project-description">打开本机已有的联合遥操数据，逐帧对照双相机、TCP、机械臂关节以及 L10 指令与反馈。</p>
-              <div class="project-actions"><button type="button" class="project-button" data-local="replay">打开本机回放<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
-            </article>
-          </div>
-        </section>
-
-        <section class="workspace-section" id="agents" aria-labelledby="agents-title">
-          <h2 id="agents-title">仿真智能体与模型</h2>
-          <div class="workspace-grid">
-            <article class="project-card" id="policy-g1">
-              <p class="card-type">学习策略 · 仿真</p>
-              <h3>G1 · SuperMimic</h3>
-              <p class="project-description">已续训的全身策略根据仿真观测输出动作，完成参考动作跟踪评测。</p>
-              <div class="project-actions"><button type="button" class="project-button" data-local="supermimic">观看动作跟踪演示<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
-            </article>
-            <article class="project-card" id="policy-wuji">
-              <p class="card-type">学习策略 · 仿真</p>
-              <h3>Wuji Hand2 · 方块重定向</h3>
-              <p class="project-description">基于 Dex 与 PPO 续训，策略根据仿真反馈闭环调整动作；已有同预算对照。</p>
-              <div class="project-actions"><button type="button" class="project-button" data-local="wuji">观看闭环试验演示<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
-            </article>
-            <article class="project-card" id="policy-l10">
-              <p class="card-type">规则控制与动作排序 · 仿真</p>
-              <h3>L10 · 接触转移与重抓</h3>
-              <p class="project-description">分阶段控制器依据物体位置和指尖接触选择动作，已比较候选排序和等预算试算。</p>
-              <div class="project-actions"><button type="button" class="project-button" data-local="l10-sim">打开实验记录<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
-            </article>
-            <article class="project-card" id="model-sharpadex">
-              <p class="card-type">触觉预测模型 · 离线</p>
-              <h3>SharpaDex · 接触预测</h3>
-              <p class="project-description">源域先导模型预测后续接触，用于比较不同观测与动作输入的效果。</p>
-              <div class="project-actions"><button type="button" class="project-button" data-local="sharpadex">打开离线对照报告<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
-            </article>
-          </div>
-        </section>
-
-        <section class="robots-section" aria-labelledby="robots-title">
-          <div class="section-header">
-            <div class="section-heading"><h2 id="robots-title">原模板入口</h2></div>
-          </div>
-          <div class="robot-grid" id="robot-grid"></div>
-        </section>
-
-      </main>
-      <footer class="site-footer"><a href="https://github.com/YEZQin/project-demo-page">GitHub 仓库</a></footer>
-    </div>
-
-    <dialog id="robot-dialog" aria-labelledby="dialog-title">
-      <button class="icon-button dialog-close" data-close aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button>
-      <div class="dialog-robot" id="dialog-robot" aria-hidden="true"></div>
-      <h2 id="dialog-title"></h2>
-      <p class="dialog-description" id="dialog-description"></p>
-      <a class="project-link" href="#policy-g1" data-close>查看 G1 的 SuperMimic 仿真策略</a>
-      <button class="primary-button confirm-selection" id="confirm-selection">选择此机器人<svg class="icon"><use href="#i-arrow"/></svg></button>
-    </dialog>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <main class="page home">
+      <h1>遥操作工作台</h1>
+      <a class="robot-card" href="./control.html">
+        <div class="card-copy">
+          <span class="type">联合遥操</span>
+          <h2>Kinova Gen3 + LinkerHand L10</h2>
+          <p>PICO 追踪器控制机械臂，SenseGlove Nova2 控制灵巧手。</p>
+          <span class="card-action">进入控制台 <span aria-hidden="true">→</span></span>
+        </div>
+        <svg class="arm-art" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 21h15M6 21v-4h9v4m-7-4 4-7m3-3 4-3 2 2m-2-2 1-2m-3 9-3 6"/>
+          <circle cx="14" cy="8" r="3"/>
+        </svg>
+      </a>
+    </main>
   </body>
 </html>
